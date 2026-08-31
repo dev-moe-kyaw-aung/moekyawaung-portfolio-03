@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>မိုးကျော်အောင် · Moe Kyaw Aung | Senior Android Developer</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans & Noto Sans Myanmar -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans Myanmar"', 'sans-serif'],
+            myanmar: ['"Noto Sans Myanmar"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            pastel: {
+              rose: '#FCECEB',
+              roseDark: '#F7D7D4',
+              lavender: '#EFEBF8',
+              lavenderDark: '#DCD4F0',
+              mint: '#EBF6F2',
+              mintDark: '#CDEADE',
+              peach: '#FEF0E6',
+              peachDark: '#FCD8BE',
+              sky: '#EBF4FA',
+              skyDark: '#CFE6F5',
+              butter: '#FFF8E7',
+              butterDark: '#FEEDC2',
+              slate: '#555160',
+              darkBg: '#15131C',
+              darkCard: '#1E1B27',
+              darkBorder: '#2E2A3C',
+              darkHover: '#282434',
+              accent: '#8B78E6',
+              accentHover: '#7662D8',
+            }
+          },
+          boxShadow: {
+            'soft': '0 10px 30px -10px rgba(139, 120, 230, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.03)',
+            'soft-hover': '0 20px 40px -12px rgba(139, 120, 230, 0.16), 0 8px 18px -4px rgba(0, 0, 0, 0.05)',
+            'pastel-glow': '0 0 25px rgba(220, 212, 240, 0.4)',
+            'dark-soft': '0 10px 30px -10px rgba(0, 0, 0, 0.5)'
+          },
+          borderRadius: {
+            '4xl': '2rem',
+            '5xl': '2.5rem',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #DCD4F0;
+      border-radius: 9999px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #2E2A3C;
+    }
+
+    /* Custom Pastel Animated Cursor */
+    .custom-cursor-dot {
+      pointer-events: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 8px;
+      height: 8px;
+      background-color: #8B78E6;
+      border-radius: 50%;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s, height 0.2s, background-color 0.2s;
+    }
+    .custom-cursor-follower {
+      pointer-events: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 32px;
+      height: 32px;
+      border: 2px solid rgba(139, 120, 230, 0.35);
+      background-color: rgba(220, 212, 240, 0.15);
+      border-radius: 50%;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.12s ease-out, width 0.2s, height 0.2s, border-color 0.2s;
+    }
+    @media (hover: none) and (pointer: coarse) {
+      .custom-cursor-dot, .custom-cursor-follower { display: none !important; }
+    }
+
+    /* Soft Gradient Background Blobs */
+    .blob {
+      filter: blur(80px);
+      transition: all 1s ease-in-out;
+    }
+
+    /* Typing cursor blink */
+    .typing-cursor::after {
+      content: '|';
+      color: #8B78E6;
+      animation: blink 1s infinite;
+      font-weight: 300;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* Subtle Glassmorphism */
+    .glass-card {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+  </style>
+</head>
+
+<body class="bg-[#FAF8F5] dark:bg-[#121017] text-[#423E4D] dark:text-[#E2DFEA] transition-colors duration-500 selection:bg-pastel-lavenderDark dark:selection:bg-pastel-accent/30 font-sans relative overflow-x-hidden">
+
+  <!-- Interactive Custom Cursor Elements -->
+  <div id="cursor-dot" class="custom-cursor-dot hidden md:block"></div>
+  <div id="cursor-follower" class="custom-cursor-follower hidden md:block"></div>
+
+  <!-- Ambient Pastel Gradient Background Blobs -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <div class="blob absolute -top-24 -left-24 w-96 h-96 bg-pastel-rose dark:bg-[#28182A]/40 rounded-full opacity-60"></div>
+    <div class="blob absolute top-1/3 -right-24 w-[30rem] h-[30rem] bg-pastel-lavender dark:bg-[#1E1834]/40 rounded-full opacity-70"></div>
+    <div class="blob absolute bottom-10 left-10 w-96 h-96 bg-pastel-mint dark:bg-[#122820]/30 rounded-full opacity-60"></div>
+    <div class="blob absolute top-3/4 right-1/4 w-80 h-80 bg-pastel-peach dark:bg-[#2B1F16]/30 rounded-full opacity-50"></div>
+  </div>
+
+  <!-- Sticky Floating Glass Navigation Bar -->
+  <header class="fixed top-4 inset-x-0 mx-auto w-[92%] max-w-6xl z-50 transition-all duration-300">
+    <nav class="glass-card bg-white/70 dark:bg-[#1B1824]/80 border border-white/60 dark:border-[#2D283C]/70 shadow-soft rounded-full px-4 sm:px-6 py-3 flex items-center justify-between">
+      
+      <!-- Brand Logo / Name -->
+      <a href="#hero" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-pastel-lavenderDark to-pastel-roseDark dark:from-pastel-accent dark:to-pastel-lavender flex items-center justify-center text-pastel-slate dark:text-[#121017] font-bold text-sm shadow-sm group-hover:rotate-6 transition-transform">
+          MK
+        </div>
+        <div class="flex flex-col leading-tight">
+          <span class="font-bold text-sm tracking-tight text-gray-800 dark:text-gray-100 font-myanmar group-hover:text-pastel-accent transition-colors">
+            မိုးကျော်အောင်
+          </span>
+          <span class="text-[10px] tracking-wider text-gray-500 dark:text-gray-400 font-medium">
+            Moe Kyaw Aung
+          </span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <div class="hidden lg:flex items-center gap-6 text-xs font-semibold tracking-wide uppercase text-gray-600 dark:text-gray-300">
+        <a href="#about" class="hover:text-pastel-accent transition-colors py-1" data-i18n="nav-about">About</a>
+        <a href="#skills" class="hover:text-pastel-accent transition-colors py-1" data-i18n="nav-skills">Skills</a>
+        <a href="#projects" class="hover:text-pastel-accent transition-colors py-1" data-i18n="nav-projects">Projects</a>
+        <a href="#blog" class="hover:text-pastel-accent transition-colors py-1" data-i18n="nav-blog">Insights</a>
+        <a href="#contact" class="hover:text-pastel-accent transition-colors py-1" data-i18n="nav-contact">Contact</a>
+      </div>
+
+      <!-- Action Utilities: Language Switcher, Dark Mode, Resume -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Language Switcher Pill -->
+        <button id="lang-toggle" class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full bg-pastel-lavender/60 dark:bg-pastel-darkCard border border-pastel-lavenderDark/50 dark:border-pastel-darkBorder text-gray-700 dark:text-gray-200 hover:bg-pastel-lavender transition-all" title="Toggle Language">
+          <span id="lang-flag">🇲🇲</span>
+          <span id="lang-label" class="font-semibold">MM</span>
+        </button>
+
+        <!-- Dark/Light Mode Switcher -->
+        <button id="theme-toggle" class="p-2 text-gray-600 dark:text-gray-300 rounded-full hover:bg-pastel-lavender/50 dark:hover:bg-pastel-darkCard transition-all" aria-label="Toggle Theme">
+          <i data-lucide="moon" class="w-4 h-4 hidden dark:block"></i>
+          <i data-lucide="sun" class="w-4 h-4 block dark:hidden"></i>
+        </button>
+
+        <!-- Resume Modal Trigger -->
+        <button onclick="openResumeModal()" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-full bg-pastel-accent text-white shadow-sm hover:bg-pastel-accentHover hover:shadow-pastel-glow transition-all">
+          <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+          <span data-i18n="nav-resume">Resume</span>
+        </button>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" class="p-2 lg:hidden text-gray-600 dark:text-gray-300 hover:bg-pastel-lavender/50 dark:hover:bg-pastel-darkCard rounded-full">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden lg:hidden mt-2 glass-card bg-white/95 dark:bg-[#1B1824]/95 border border-white/60 dark:border-pastel-darkBorder shadow-soft rounded-3xl p-5 flex flex-col gap-4 text-sm font-medium">
+      <a href="#about" class="mobile-nav-link text-gray-700 dark:text-gray-200 hover:text-pastel-accent" data-i18n="nav-about">About</a>
+      <a href="#skills" class="mobile-nav-link text-gray-700 dark:text-gray-200 hover:text-pastel-accent" data-i18n="nav-skills">Skills</a>
+      <a href="#projects" class="mobile-nav-link text-gray-700 dark:text-gray-200 hover:text-pastel-accent" data-i18n="nav-projects">Projects</a>
+      <a href="#blog" class="mobile-nav-link text-gray-700 dark:text-gray-200 hover:text-pastel-accent" data-i18n="nav-blog">Insights</a>
+      <a href="#contact" class="mobile-nav-link text-gray-700 dark:text-gray-200 hover:text-pastel-accent" data-i18n="nav-contact">Contact</a>
+      <button onclick="openResumeModal()" class="flex items-center justify-center gap-2 w-full py-2.5 rounded-2xl bg-pastel-accent text-white font-semibold">
+        <i data-lucide="file-down" class="w-4 h-4"></i>
+        <span data-i18n="nav-resume">View Resume</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-28 sm:pt-36 pb-20 flex flex-col gap-24">
+
+    <!-- HERO SECTION -->
+    <section id="hero" class="flex flex-col-reverse lg:flex-row items-center justify-between gap-12 pt-4">
+      
+      <!-- Hero Left: Info & Pitch -->
+      <div class="flex-1 text-center lg:text-left space-y-6">
+        
+        <!-- Status & Relocation Badge -->
+        <div class="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-pastel-mint/80 dark:bg-emerald-950/40 border border-pastel-mintDark dark:border-emerald-800/40 text-emerald-800 dark:text-emerald-300 text-xs font-semibold shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span data-i18n="hero-status">Available for Android Engagements</span>
+          </div>
+
+          <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-pastel-butter/80 dark:bg-amber-950/30 border border-pastel-butterDark dark:border-amber-800/40 text-amber-900 dark:text-amber-300 text-xs font-medium">
+            <i data-lucide="map-pin" class="w-3 h-3 text-amber-600 dark:text-amber-400"></i>
+            <span>Tachileik 🇲🇲 ↔ Bangkok 🇹🇭</span>
+          </div>
+        </div>
+
+        <!-- Main Names & Headlines -->
+        <div class="space-y-2">
+          <h2 class="text-2xl sm:text-3xl font-myanmar font-semibold text-gray-700 dark:text-gray-300">
+            မိုးကျော်အောင်
+          </h2>
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-gray-900 dark:text-white leading-[1.15]">
+            Moe Kyaw Aung
+          </h1>
+          <div class="text-xl sm:text-2xl font-medium text-pastel-accent flex items-center justify-center lg:justify-start gap-1.5 min-h-[2.2rem]">
+            <span id="typed-output" class="font-semibold"></span>
+            <span class="typing-cursor"></span>
+          </div>
+        </div>
+
+        <!-- Delicate Narrative Bio -->
+        <p class="text-base sm:text-lg text-gray-600 dark:text-gray-300 leading-relaxed max-w-2xl mx-auto lg:mx-0" data-i18n="hero-bio">
+          Crafting high-performance, aesthetically pleasing Android applications with clean Kotlin architecture, Jetpack Compose, and ExoPlayer optimizations. Bridging cross-border digital experiences from Myanmar to Southeast Asia.
+        </p>
+
+        <!-- Core Language Badges Highlights -->
+        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-1 text-xs">
+          <span class="px-3 py-1 rounded-xl bg-pastel-lavender/80 dark:bg-[#282236] border border-pastel-lavenderDark dark:border-pastel-darkBorder font-mono font-medium text-purple-900 dark:text-purple-200">
+            💜 Kotlin Native
+          </span>
+          <span class="px-3 py-1 rounded-xl bg-pastel-rose/80 dark:bg-[#2B1B25] border border-pastel-roseDark dark:border-pastel-darkBorder font-medium text-rose-900 dark:text-rose-200">
+            🇲🇲 Burmese (Native)
+          </span>
+          <span class="px-3 py-1 rounded-xl bg-pastel-sky/80 dark:bg-[#1A2534] border border-pastel-skyDark dark:border-pastel-darkBorder font-medium text-sky-900 dark:text-sky-200">
+            🇬🇧 English (Professional)
+          </span>
+        </div>
+
+        <!-- Action CTAs -->
+        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-3">
+          <a href="#projects" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-semibold text-sm hover:scale-[1.02] shadow-soft hover:shadow-soft-hover transition-all">
+            <span data-i18n="hero-cta-projects">Explore Projects</span>
+            <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+          </a>
+          
+          <a href="https://github.com/moekyawaung" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-white dark:bg-pastel-darkCard border border-gray-200/80 dark:border-pastel-darkBorder text-gray-700 dark:text-gray-200 font-semibold text-sm hover:border-pastel-accent transition-all shadow-sm">
+            <i data-lucide="github" class="w-4 h-4"></i>
+            <span>GitHub Profile</span>
+          </a>
+
+          <a href="#contact" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-pastel-lavender/60 dark:bg-pastel-darkCard border border-pastel-lavenderDark/60 dark:border-pastel-darkBorder text-purple-900 dark:text-purple-200 font-semibold text-sm hover:bg-pastel-lavender transition-all">
+            <i data-lucide="mail" class="w-4 h-4"></i>
+            <span data-i18n="hero-cta-contact">Get In Touch</span>
+          </a>
+        </div>
+
+      </div>
+
+      <!-- Hero Right: Pastel Avatar Portrait Card with Gravatar -->
+      <div class="relative flex items-center justify-center">
+        <!-- Floating Pastel Accent Rings -->
+        <div class="absolute -inset-4 bg-gradient-to-r from-pastel-rose via-pastel-lavender to-pastel-mint dark:from-purple-900/30 dark:via-indigo-950/20 dark:to-emerald-950/30 rounded-5xl blur-xl opacity-75 animate-pulse"></div>
+
+        <div class="relative glass-card bg-white/80 dark:bg-pastel-darkCard/90 border-2 border-white dark:border-pastel-darkBorder p-5 sm:p-6 rounded-5xl shadow-soft flex flex-col items-center text-center max-w-xs sm:max-w-sm">
+          
+          <!-- Avatar Frame using Gravatar -->
+          <div class="relative mb-5 group">
+            <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-4xl overflow-hidden ring-4 ring-pastel-lavender dark:ring-pastel-darkBorder shadow-inner transition-transform duration-500 group-hover:scale-105 bg-pastel-lavender/30">
+              <!-- Official Gravatar integration with high-res fallback -->
+              <img 
+                id="gravatar-avatar"
+                src="https://www.gravatar.com/avatar/9e47cb8e2fbbdbb39675ebbf0d192663?s=400&d=identicon" 
+                alt="မိုးကျော်အောင် · Moe Kyaw Aung" 
+                class="w-full h-full object-cover"
+                onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80'"
+              />
+            </div>
+
+            <!-- Floating Tech Icon Badge -->
+            <div class="absolute -bottom-2 -right-2 bg-white dark:bg-pastel-darkBorder border-2 border-pastel-lavender dark:border-pastel-accent p-2.5 rounded-2xl shadow-md text-pastel-accent animate-bounce" style="animation-duration: 3s;">
+              <i data-lucide="smartphone" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+          <!-- Quick Bio Card Highlights -->
+          <div class="w-full space-y-2">
+            <h3 class="font-bold text-gray-800 dark:text-gray-100 text-lg">Moe Kyaw Aung</h3>
+            <p class="text-xs text-pastel-accent font-semibold tracking-wide uppercase font-mono">Senior Android Specialist</p>
+            
+            <div class="pt-3 grid grid-cols-2 gap-2 text-left text-xs text-gray-600 dark:text-gray-300">
+              <div class="p-2.5 rounded-2xl bg-pastel-lavender/40 dark:bg-pastel-darkHover border border-pastel-lavenderDark/30 dark:border-pastel-darkBorder">
+                <span class="block text-[10px] text-gray-400 font-bold uppercase">Experience</span>
+                <span class="font-bold text-gray-800 dark:text-gray-100">6+ Years</span>
+              </div>
+              <div class="p-2.5 rounded-2xl bg-pastel-peach/40 dark:bg-pastel-darkHover border border-pastel-peachDark/30 dark:border-pastel-darkBorder">
+                <span class="block text-[10px] text-gray-400 font-bold uppercase">Apps Shipped</span>
+                <span class="font-bold text-gray-800 dark:text-gray-100">20+ Projects</span>
+              </div>
+            </div>
+
+            <div class="pt-2 flex items-center justify-center gap-3 text-gray-500 dark:text-gray-400">
+              <a href="https://github.com/moekyawaung" target="_blank" class="p-2 rounded-xl hover:bg-pastel-lavender hover:text-pastel-accent transition-all" title="GitHub">
+                <i data-lucide="github" class="w-4 h-4"></i>
+              </a>
+              <a href="https://linkedin.com" target="_blank" class="p-2 rounded-xl hover:bg-pastel-sky hover:text-sky-600 transition-all" title="LinkedIn">
+                <i data-lucide="linkedin" class="w-4 h-4"></i>
+              </a>
+              <a href="https://t.me" target="_blank" class="p-2 rounded-xl hover:bg-pastel-mint hover:text-emerald-600 transition-all" title="Telegram">
+                <i data-lucide="send" class="w-4 h-4"></i>
+              </a>
+              <a href="mailto:moekyawaung.dev@gmail.com" class="p-2 rounded-xl hover:bg-pastel-rose hover:text-rose-600 transition-all" title="Email">
+                <i data-lucide="mail" class="w-4 h-4"></i>
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- KEY STATS & HIGHLIGHTS -->
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+      <div class="glass-card bg-pastel-lavender/40 dark:bg-pastel-darkCard border border-pastel-lavenderDark/60 dark:border-pastel-darkBorder p-5 sm:p-6 rounded-3xl text-center hover:translate-y-[-2px] transition-transform">
+        <div class="text-3xl sm:text-4xl font-extrabold text-purple-900 dark:text-pastel-lavender">6+</div>
+        <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 font-medium mt-1" data-i18n="stat-exp">Years Android Dev</p>
+      </div>
+
+      <div class="glass-card bg-pastel-mint/40 dark:bg-pastel-darkCard border border-pastel-mintDark/60 dark:border-pastel-darkBorder p-5 sm:p-6 rounded-3xl text-center hover:translate-y-[-2px] transition-transform">
+        <div class="text-3xl sm:text-4xl font-extrabold text-emerald-900 dark:text-pastel-mint">100K+</div>
+        <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 font-medium mt-1" data-i18n="stat-users">Active App Installs</p>
+      </div>
+
+      <div class="glass-card bg-pastel-peach/40 dark:bg-pastel-darkCard border border-pastel-peachDark/60 dark:border-pastel-darkBorder p-5 sm:p-6 rounded-3xl text-center hover:translate-y-[-2px] transition-transform">
+        <div class="text-3xl sm:text-4xl font-extrabold text-amber-900 dark:text-pastel-peach">99.8%</div>
+        <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 font-medium mt-1" data-i18n="stat-crash">Crash-free Rate</p>
+      </div>
+
+      <div class="glass-card bg-pastel-sky/40 dark:bg-pastel-darkCard border border-pastel-skyDark/60 dark:border-pastel-darkBorder p-5 sm:p-6 rounded-3xl text-center hover:translate-y-[-2px] transition-transform">
+        <div class="text-3xl sm:text-4xl font-extrabold text-sky-900 dark:text-pastel-sky">2</div>
+        <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 font-medium mt-1" data-i18n="stat-hub">Tech Hubs (MM 🇲🇲 & TH 🇹🇭)</p>
+      </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section id="about" class="scroll-mt-28 space-y-8">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <span class="px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-pastel-lavender dark:bg-[#2A2338] text-purple-800 dark:text-purple-300 border border-pastel-lavenderDark/60 dark:border-pastel-darkBorder" data-i18n="about-badge">
+          Background & Story
+        </span>
+        <h2 class="text-3xl font-extrabold text-gray-900 dark:text-white" data-i18n="about-title">
+          Engineering Mobile Excellence
+        </h2>
+        <p class="text-sm sm:text-base text-gray-600 dark:text-gray-300" data-i18n="about-subtitle">
+          Passionate about crafting scalable, accessible, and delight-driven Android mobile apps with robust architecture.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        
+        <!-- Story Card 1 -->
+        <div class="glass-card bg-white/70 dark:bg-pastel-darkCard border border-gray-100 dark:border-pastel-darkBorder p-6 rounded-4xl shadow-soft space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-pastel-lavender dark:bg-purple-950/50 flex items-center justify-center text-pastel-accent mb-2">
+            <i data-lucide="code-2" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-bold text-gray-800 dark:text-white" data-i18n="about-c1-title">Modern Kotlin & Compose</h3>
+          <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed" data-i18n="about-c1-desc">
+            Deep experience in declarative UI with Jetpack Compose, Kotlin Coroutines, StateFlow, MVI/MVVM clean architecture, and modular Gradle setups for maintainable enterprise codebases.
+          </p>
+        </div>
+
+        <!-- Story Card 2 -->
+        <div class="glass-card bg-white/70 dark:bg-pastel-darkCard border border-gray-100 dark:border-pastel-darkBorder p-6 rounded-4xl shadow-soft space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-pastel-mint dark:bg-emerald-950/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-2">
+            <i data-lucide="video" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-bold text-gray-800 dark:text-white" data-i18n="about-c2-title">Media & Streaming Engine</h3>
+          <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed" data-i18n="about-c2-desc">
+            Specialized expertise in ExoPlayer/Media3, custom hardware decoding, DRM protection, background audio services, dynamic caching, and Picture-in-Picture (PiP) implementation.
+          </p>
+        </div>
+
+        <!-- Story Card 3 -->
+        <div class="glass-card bg-white/70 dark:bg-pastel-darkCard border border-gray-100 dark:border-pastel-darkBorder p-6 rounded-4xl shadow-soft space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-pastel-peach dark:bg-amber-950/50 flex items-center justify-center text-amber-600 dark:text-amber-400 mb-2">
+            <i data-lucide="globe" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-bold text-gray-800 dark:text-white" data-i18n="about-c3-title">Cross-Border Experience</h3>
+          <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed" data-i18n="about-c3-desc">
+            Operating between Tachileik (Myanmar) and Bangkok (Thailand), navigating diverse cultural markets, bilingual app localizations (Burmese/English/Thai), and distributed async teams.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SKILLS & TECH STACK -->
+    <section id="skills" class="scroll-mt-28 space-y-8">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <span class="px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-pastel-mint dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-pastel-mintDark/60 dark:border-pastel-darkBorder" data-i18n="skills-badge">
+          Technical Arsenal
+        </span>
+        <h2 class="text-3xl font-extrabold text-gray-900 dark:text-white" data-i18n="skills-title">
+          Languages, Tools & Frameworks
+        </h2>
+        <p class="text-sm sm:text-base text-gray-600 dark:text-gray-300" data-i18n="skills-subtitle">
+          Core competencies focused on high-quality Android development and user experience.
+        </p>
+      </div>
+
+      <!-- Languages Highlight Grid -->
+      <div class="grid sm:grid-cols-3 gap-4">
+        <!-- Language 1: Kotlin -->
+        <div class="glass-card bg-white/80 dark:bg-pastel-darkCard border border-purple-200 dark:border-pastel-darkBorder p-5 rounded-3xl flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-pastel-lavender dark:bg-purple-900/40 flex items-center justify-center font-bold text-purple-700 dark:text-pastel-lavender">
+            Kt
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h4 class="font-bold text-gray-900 dark:text-white">Kotlin</h4>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/60 text-purple-800 dark:text-purple-200">Expert</span>
+            </div>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Coroutines, Flow, Compose, Multiplatform</p>
+          </div>
+        </div>
+
+        <!-- Language 2: Burmese -->
+        <div class="glass-card bg-white/80 dark:bg-pastel-darkCard border border-rose-200 dark:border-pastel-darkBorder p-5 rounded-3xl flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-pastel-rose dark:bg-rose-900/40 flex items-center justify-center text-xl">
+            🇲🇲
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h4 class="font-bold text-gray-900 dark:text-white">Burmese</h4>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/60 text-rose-800 dark:text-rose-200">Native</span>
+            </div>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 font-myanmar">မိခင်ဘာသာစကား · Native Fluency</p>
+          </div>
+        </div>
+
+        <!-- Language 3: English -->
+        <div class="glass-card bg-white/80 dark:bg-pastel-darkCard border border-sky-200 dark:border-pastel-darkBorder p-5 rounded-3xl flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-pastel-sky dark:bg-sky-900/40 flex items-center justify-center text-xl">
+            🇬🇧
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h4 class="font-bold text-gray-900 dark:text-white">English</h4>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/60 text-sky-800 dark:text-sky-200">Fluent</span>
+            </div>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Professional Technical & Collaboration</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tech Stack Category Cards -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        
+        <!-- Android Core -->
+        <div class="glass-card bg-white/60 dark:bg-pastel-darkCard border border-gray-100 dark:border-pastel-darkBorder p-5 rounded-3xl space-y-3">
+          <div class="flex items-center gap-2 text-pastel-accent font-semibold text-sm">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+            <span>Architecture & UI</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="text-xs px-2.5 py-1 rounded-xl bg-pastel-lavender/60 dark:bg-pastel-darkHover border border-pastel-lavenderDark/40 dark:border-pastel-darkBorder text-gray-700 dark:text-gray-300">Jetpack Compose</span>
+            <span class="text-xs px-2.5 py-1 rounded-xl bg-pastel-lavender/60 dark:bg-pastel-darkHover border border-pastel-lavenderDark/40 dark:border-pastel-darkBorder text-gray-700 dark:text-gray-300">MVVM / MVI</span>
+            <span class="text-xs px-2.5 py-1 rounded-xl bg-pastel-lavender/60 dark:bg-pastel-darkHover border border-pastel-lavenderDark/40 dark:border-pastel-darkBorder text-gray-700 dark:text-gray-300">Clean Architecture</span>
+            <span class="text-xs px-2.5 py-1 rounded-xl bg-pastel-lavender/60 dark:bg-pastel-darkHover border border-pastel-lavenderDark/40 dark:border-pastel-darkBorder text-gray-700 dark:text-gray-300">XML / Material 3</span>
+            <span class="text-xs px-2.5 py-1 rounded-xl bg-pastel-lavender/60 dark:bg-pastel-darkHover border border-pastel-lavenderDark/40 dark:border-pastel-darkBorder text-gray-700 dark:text-gray-300">Android SDK 34+</span>
+          </div>
+        </div>
+
+        <!-- Media & Audio -->
+        <div class="glass-card bg-white/60 dark:bg-pastel-darkCard border border-gray-100 dark:border-pastel-darkBorder p-5 rounded-3xl space-y-3">
+          <div class="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-semibold text-sm">
+            <i data-lucide="play-circle" class="w-4 h-4"></i>
+            <span>Media & Streaming</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="text-xs px-2.5 py-1 rounded-xl bg-pastel-mint/60 dark:bg-pastel-darkHover border border-pastel-mintDark/40 dark:border-pastel-darkBorder text-gray-700 dark:text-gray-300">ExoPlayer / Media3</span>
+            <span class="text-xs px-2.5 py-1 rounded-xl bg-pastel-mint/60 dark:bg-pastel-darkHover border border-pastel-mintDark/40 dark:border-pastel-darkBorder text-gray-700 dark:text-gray-300">HLS / DASH / MP4</span>
+            <span class="text-xs px-2.5 py-1 rounded-xl bg-pastel-mint/60 dark:bg-pastel-darkHover border border-pastel-mintDark/40 dark:border-pastel-darkBorder text-gray-700 dark:text-gray-300">Foreground Services</span>
+            <span class="text-xs px-2.5 py-1 rounded-xl bg-pastel-mint/60 dark:bg-pastel-darkHover border border-pastel-mintDark/40 dark:border-pastel-darkBorder text-gray-700 dark:text-gray-300">PiP Mode</span>
+            <span class="text-xs px-2.5 py-1 rounded-xl bg-pastel-mint/60 dark:bg-pastel-darkHover border border-pastel-mintDark/40 dark:border-pastel-darkBorder text-gray-700 dark:text-gray-300">Audio Focus</span>
+          </div>
+        </div>
+
+        <!-- Networking & Data -->
+        <div class="glass-card bg-white/60 dark:bg-pastel-darkCard border border-gray-100 dark:border-pastel-darkBorder p-5 rounded-3xl space-y-3">
+          <div class="flex items-center gap-2 text-rose-600 dark:text-rose-400 font-semibold text-sm">
+            <i data-lucide="database" class="w-4 h-4"></i>
+            <span>Networking & Storage</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="text-xs px-2.5 py-1 rounded-xl bg-pastel-rose/60 dark:bg-pastel-darkHover border border-pastel-roseDark/40 dark:border-pastel-darkBorder text-gray-700 dark:text-gray-300">Retrofit & Ktor</span>
+            <span class="text-xs px-2.5 py-1 rounded-xl bg-pastel-rose/60 dark:bg-pastel-darkHover border border-pastel-roseDark/40 dark:border-pastel-darkBorder text-gray-700 dark:text-gray-300">Room Database</span>
+            <span class="text-xs px-2.5 py-1 rounded-xl bg-pastel-rose/60 dark:bg-pastel-darkHover border border-pastel-roseDark/40 dark:border-pastel-darkBorder text-gray-700 dark:text-gray-300">DataStore</span>
+            <span class="text-xs px-2.5 py-1 rounded-xl bg-pastel-rose/60 dark:bg-pastel-darkHover border border-pastel-roseDark/40 dark:border-pastel-darkBorder text-gray-700 dark:text-gray-300">Dagger Hilt / Koin</span>
+            <span class="text-xs px-2.5 py-1 rounded-xl bg-pastel-rose/60 dark:bg-pastel-darkHover border border-pastel-roseDark/40 dark:border-pastel-darkBorder text-gray-700 dark:text-gray-300">WebSockets</span>
+          </div>
+        </div>
+
+        <!-- DevOps & Quality -->
+        <div class="glass-card bg-white/60 dark:bg-pastel-darkCard border border-gray-100 dark:border-pastel-darkBorder p-5 rounded-3xl space-y-3">
+          <div class="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-semibold text-sm">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            <span>DevOps & Testing</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="text-xs px-2.5 py-1 rounded-xl bg-pastel-peach/60 dark:bg-pastel-darkHover border border-pastel-peachDark/40 dark:border-pastel-darkBorder text-gray-700 dark:text-gray-300">GitHub Actions CI/CD</span>
+            <span class="text-xs px-2.5 py-1 rounded-xl bg-pastel-peach/60 dark:bg-pastel-darkHover border border-pastel-peachDark/40 dark:border-pastel-darkBorder text-gray-700 dark:text-gray-300">JUnit5 & MockK</span>
+            <span class="text-xs px-2.5 py-1 rounded-xl bg-pastel-peach/60 dark:bg-pastel-darkHover border border-pastel-peachDark/40 dark:border-pastel-darkBorder text-gray-700 dark:text-gray-300">Firebase Suite</span>
+            <span class="text-xs px-2.5 py-1 rounded-xl bg-pastel-peach/60 dark:bg-pastel-darkHover border border-pastel-peachDark/40 dark:border-pastel-darkBorder text-gray-700 dark:text-gray-300">Google Play Console</span>
+            <span class="text-xs px-2.5 py-1 rounded-xl bg-pastel-peach/60 dark:bg-pastel-darkHover border border-pastel-peachDark/40 dark:border-pastel-darkBorder text-gray-700 dark:text-gray-300">Fastlane</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- FEATURED PROJECTS SHOWCASE -->
+    <section id="projects" class="scroll-mt-28 space-y-8">
+      
+      <!-- Section Header with Filter Pills -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="space-y-2">
+          <span class="px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-pastel-rose dark:bg-rose-950/50 text-rose-800 dark:text-rose-300 border border-pastel-roseDark/60 dark:border-pastel-darkBorder" data-i18n="projects-badge">
+            Portfolio Work
+          </span>
+          <h2 class="text-3xl font-extrabold text-gray-900 dark:text-white" data-i18n="projects-title">
+            Featured Android Applications
+          </h2>
+          <p class="text-sm text-gray-600 dark:text-gray-300 max-w-xl" data-i18n="projects-subtitle">
+            A selected collection of production applications, high-performance media apps, dashboards, and job platforms.
+          </p>
+        </div>
+
+        <!-- Interactive Category Filter -->
+        <div class="flex flex-wrap gap-2 text-xs font-semibold">
+          <button onclick="filterProjects('all')" class="filter-btn active px-3.5 py-1.5 rounded-full bg-pastel-accent text-white transition-all shadow-sm" data-filter="all">All</button>
+          <button onclick="filterProjects('media')" class="filter-btn px-3.5 py-1.5 rounded-full bg-white dark:bg-pastel-darkCard border border-gray-200 dark:border-pastel-darkBorder text-gray-600 dark:text-gray-300 hover:border-pastel-accent transition-all" data-filter="media">Video & Media</button>
+          <button onclick="filterProjects('social')" class="filter-btn px-3.5 py-1.5 rounded-full bg-white dark:bg-pastel-darkCard border border-gray-200 dark:border-pastel-darkBorder text-gray-600 dark:text-gray-300 hover:border-pastel-accent transition-all" data-filter="social">Social & Dashboards</button>
+          <button onclick="filterProjects('utility')" class="filter-btn px-3.5 py-1.5 rounded-full bg-white dark:bg-pastel-darkCard border border-gray-200 dark:border-pastel-darkBorder text-gray-600 dark:text-gray-300 hover:border-pastel-accent transition-all" data-filter="utility">Portals & Tools</button>
+        </div>
+      </div>
+
+      <!-- Project Cards Grid -->
+      <div id="projects-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- Project 1: Video Player App (Primary Highlight) -->
+        <div class="project-card group glass-card bg-white/80 dark:bg-pastel-darkCard border border-pastel-lavenderDark/50 dark:border-pastel-darkBorder rounded-4xl p-5 shadow-soft hover:shadow-soft-hover transition-all flex flex-col justify-between" data-category="media">
+          <div class="space-y-4">
+            <!-- Project Thumbnail / Visual Container -->
+            <div class="relative w-full h-48 rounded-3xl overflow-hidden bg-gradient-to-br from-purple-100 via-indigo-50 to-pink-100 dark:from-purple-950/40 dark:to-indigo-950/40 flex items-center justify-center border border-purple-100/60 dark:border-pastel-darkBorder">
+              <div class="p-4 rounded-2xl bg-white/80 dark:bg-black/40 backdrop-blur-md shadow-lg group-hover:scale-110 transition-transform duration-300 text-pastel-accent">
+                <i data-lucide="play-square" class="w-10 h-10"></i>
+              </div>
+              <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/90 dark:bg-[#1E1B27]/90 text-[10px] font-bold text-pastel-accent border border-pastel-lavenderDark/40">
+                ExoPlayer / Media3
+              </div>
+            </div>
+
+            <!-- Content -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white group-hover:text-pastel-accent transition-colors">
+                  Aura Video Player
+                </h3>
+                <span class="text-xs text-gray-400 font-mono">v3.2</span>
+              </div>
+              <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 line-clamp-3">
+                High-performance Android video streaming and playback engine. Features hardware-accelerated rendering, HLS/DASH streaming, gesture volume/brightness controls, picture-in-picture, and local media vault.
+              </p>
+            </div>
+
+            <!-- Tech Badges -->
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-lg bg-pastel-lavender dark:bg-purple-900/30 text-purple-800 dark:text-purple-300">Kotlin</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-lg bg-pastel-mint dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-300">Media3 ExoPlayer</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-lg bg-pastel-peach dark:bg-amber-900/30 text-amber-800 dark:text-amber-300">Jetpack Compose</span>
+            </div>
+          </div>
+
+          <!-- Card Actions -->
+          <div class="pt-5 mt-4 border-t border-gray-100 dark:border-pastel-darkBorder flex items-center justify-between text-xs font-semibold">
+            <a href="https://github.com/moekyawaung" target="_blank" class="inline-flex items-center gap-1.5 text-gray-700 dark:text-gray-300 hover:text-pastel-accent transition-colors">
+              <i data-lucide="github" class="w-4 h-4"></i>
+              <span>Source Code</span>
+            </a>
+            <button onclick="previewProject('Aura Video Player', 'A full-featured Kotlin Android media app utilizing AndroidX Media3 ExoPlayer with adaptive bitrate streaming, custom OpenGL shaders, PiP, and background playback.', ['Kotlin', 'Media3 ExoPlayer', 'Coroutines', 'Room', 'Jetpack Compose'])" class="inline-flex items-center gap-1 text-pastel-accent hover:underline">
+              <span>Quick Preview</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Project 2: Social Dashboard -->
+        <div class="project-card group glass-card bg-white/80 dark:bg-pastel-darkCard border border-pastel-mintDark/50 dark:border-pastel-darkBorder rounded-4xl p-5 shadow-soft hover:shadow-soft-hover transition-all flex flex-col justify-between" data-category="social">
+          <div class="space-y-4">
+            <!-- Project Thumbnail -->
+            <div class="relative w-full h-48 rounded-3xl overflow-hidden bg-gradient-to-br from-emerald-100 via-teal-50 to-sky-100 dark:from-emerald-950/40 dark:to-teal-950/40 flex items-center justify-center border border-emerald-100/60 dark:border-pastel-darkBorder">
+              <div class="p-4 rounded-2xl bg-white/80 dark:bg-black/40 backdrop-blur-md shadow-lg group-hover:scale-110 transition-transform duration-300 text-emerald-600 dark:text-emerald-400">
+                <i data-lucide="layout-dashboard" class="w-10 h-10"></i>
+              </div>
+              <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/90 dark:bg-[#1E1B27]/90 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 border border-pastel-mintDark/40">
+                Analytics & Realtime
+              </div>
+            </div>
+
+            <!-- Content -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                  Pulse Social Dashboard
+                </h3>
+                <span class="text-xs text-gray-400 font-mono">v2.0</span>
+              </div>
+              <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 line-clamp-3">
+                All-in-one social metrics and creator audience dashboard for Android. Integrates multiple social feeds, interactive sentiment graphs, real-time engagement monitors, and automated publishing scheduler.
+              </p>
+            </div>
+
+            <!-- Tech Badges -->
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-lg bg-pastel-mint dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-300">Jetpack Compose</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-lg bg-pastel-sky dark:bg-sky-900/30 text-sky-800 dark:text-sky-300">Retrofit / Ktor</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-lg bg-pastel-lavender dark:bg-purple-900/30 text-purple-800 dark:text-purple-300">Dagger Hilt</span>
+            </div>
+          </div>
+
+          <!-- Card Actions -->
+          <div class="pt-5 mt-4 border-t border-gray-100 dark:border-pastel-darkBorder flex items-center justify-between text-xs font-semibold">
+            <a href="https://github.com/moekyawaung" target="_blank" class="inline-flex items-center gap-1.5 text-gray-700 dark:text-gray-300 hover:text-pastel-accent transition-colors">
+              <i data-lucide="github" class="w-4 h-4"></i>
+              <span>Source Code</span>
+            </a>
+            <button onclick="previewProject('Pulse Social Dashboard', 'Comprehensive social analytics tracking app built with Jetpack Compose Canvas charts, Flow-driven reactive architecture, and WebSocket push streams.', ['Kotlin', 'Compose Canvas', 'Flow', 'Dagger Hilt', 'Ktor'])" class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 hover:underline">
+              <span>Quick Preview</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Project 3: Job Portal App -->
+        <div class="project-card group glass-card bg-white/80 dark:bg-pastel-darkCard border border-pastel-peachDark/50 dark:border-pastel-darkBorder rounded-4xl p-5 shadow-soft hover:shadow-soft-hover transition-all flex flex-col justify-between" data-category="utility">
+          <div class="space-y-4">
+            <!-- Project Thumbnail -->
+            <div class="relative w-full h-48 rounded-3xl overflow-hidden bg-gradient-to-br from-amber-100 via-orange-50 to-rose-100 dark:from-amber-950/40 dark:to-orange-950/40 flex items-center justify-center border border-amber-100/60 dark:border-pastel-darkBorder">
+              <div class="p-4 rounded-2xl bg-white/80 dark:bg-black/40 backdrop-blur-md shadow-lg group-hover:scale-110 transition-transform duration-300 text-amber-600 dark:text-amber-400">
+                <i data-lucide="briefcase" class="w-10 h-10"></i>
+              </div>
+              <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/90 dark:bg-[#1E1B27]/90 text-[10px] font-bold text-amber-700 dark:text-amber-300 border border-pastel-peachDark/40">
+                Careers & Matching
+              </div>
+            </div>
+
+            <!-- Content -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                  NextCareer Job Portal
+                </h3>
+                <span class="text-xs text-gray-400 font-mono">v1.8</span>
+              </div>
+              <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 line-clamp-3">
+                Modern recruitment platform mobile application connecting tech talent with Southeast Asian remote & onsite opportunities. Features salary insights, 1-tap CV submissions, in-app messaging, and interview reminders.
+              </p>
+            </div>
+
+            <!-- Tech Badges -->
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-lg bg-pastel-peach dark:bg-amber-900/30 text-amber-800 dark:text-amber-300">Clean Architecture</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-lg bg-pastel-lavender dark:bg-purple-900/30 text-purple-800 dark:text-purple-300">Room DB</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-lg bg-pastel-mint dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-300">Firebase FCM</span>
+            </div>
+          </div>
+
+          <!-- Card Actions -->
+          <div class="pt-5 mt-4 border-t border-gray-100 dark:border-pastel-darkBorder flex items-center justify-between text-xs font-semibold">
+            <a href="https://github.com/moekyawaung" target="_blank" class="inline-flex items-center gap-1.5 text-gray-700 dark:text-gray-300 hover:text-pastel-accent transition-colors">
+              <i data-lucide="github" class="w-4 h-4"></i>
+              <span>Source Code</span>
+            </a>
+            <button onclick="previewProject('NextCareer Job Portal', 'Enterprise job portal app built on MVI Clean Architecture, localized in Burmese & English with offline-first Room caching and real-time Firebase chat.', ['Kotlin', 'MVI Clean Arch', 'Room Database', 'Firebase', 'Compose'])" class="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 hover:underline">
+              <span>Quick Preview</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Project 4: Myanmar Utility & Calendar Suite -->
+        <div class="project-card group glass-card bg-white/80 dark:bg-pastel-darkCard border border-pastel-roseDark/50 dark:border-pastel-darkBorder rounded-4xl p-5 shadow-soft hover:shadow-soft-hover transition-all flex flex-col justify-between" data-category="utility">
+          <div class="space-y-4">
+            <div class="relative w-full h-48 rounded-3xl overflow-hidden bg-gradient-to-br from-rose-100 via-pink-50 to-purple-100 dark:from-rose-950/40 dark:to-pink-950/40 flex items-center justify-center border border-rose-100/60 dark:border-pastel-darkBorder">
+              <div class="p-4 rounded-2xl bg-white/80 dark:bg-black/40 backdrop-blur-md shadow-lg group-hover:scale-110 transition-transform duration-300 text-rose-600 dark:text-rose-400">
+                <i data-lucide="calendar" class="w-10 h-10"></i>
+              </div>
+              <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/90 dark:bg-[#1E1B27]/90 text-[10px] font-bold text-rose-700 dark:text-rose-300 border border-pastel-roseDark/40">
+                Utility & Localization
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+                  Myanmar Lunar Calendar & Tools
+                </h3>
+                <span class="text-xs text-gray-400 font-mono">v4.1</span>
+              </div>
+              <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 line-clamp-3">
+                Cultural utility mobile suite integrating traditional Myanmar lunar calendar algorithms, astrological moon phases, holiday tracking, and Unicode/Zawgyi smart auto-converter.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-lg bg-pastel-rose dark:bg-rose-900/30 text-rose-800 dark:text-rose-300">Custom Algorithmic Core</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-lg bg-pastel-lavender dark:bg-purple-900/30 text-purple-800 dark:text-purple-300">Widgets API</span>
+            </div>
+          </div>
+
+          <div class="pt-5 mt-4 border-t border-gray-100 dark:border-pastel-darkBorder flex items-center justify-between text-xs font-semibold">
+            <a href="https://github.com/moekyawaung" target="_blank" class="inline-flex items-center gap-1.5 text-gray-700 dark:text-gray-300 hover:text-pastel-accent transition-colors">
+              <i data-lucide="github" class="w-4 h-4"></i>
+              <span>Source Code</span>
+            </a>
+            <button onclick="previewProject('Myanmar Lunar Calendar & Tools', 'Comprehensive calendar application with homescreen Glance AppWidgets, custom calculation engine, and dual Burmese font engines.', ['Kotlin', 'Glance AppWidgets', 'Algorithms', 'MVI'])" class="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 hover:underline">
+              <span>Quick Preview</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Project 5: Audio Streamer & Podcast Player -->
+        <div class="project-card group glass-card bg-white/80 dark:bg-pastel-darkCard border border-pastel-skyDark/50 dark:border-pastel-darkBorder rounded-4xl p-5 shadow-soft hover:shadow-soft-hover transition-all flex flex-col justify-between" data-category="media">
+          <div class="space-y-4">
+            <div class="relative w-full h-48 rounded-3xl overflow-hidden bg-gradient-to-br from-sky-100 via-blue-50 to-indigo-100 dark:from-sky-950/40 dark:to-blue-950/40 flex items-center justify-center border border-sky-100/60 dark:border-pastel-darkBorder">
+              <div class="p-4 rounded-2xl bg-white/80 dark:bg-black/40 backdrop-blur-md shadow-lg group-hover:scale-110 transition-transform duration-300 text-sky-600 dark:text-sky-400">
+                <i data-lucide="headphones" class="w-10 h-10"></i>
+              </div>
+              <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/90 dark:bg-[#1E1B27]/90 text-[10px] font-bold text-sky-700 dark:text-sky-300 border border-pastel-skyDark/40">
+                Audio Engine
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
+                  SonicWave Audio Streamer
+                </h3>
+                <span class="text-xs text-gray-400 font-mono">v2.4</span>
+              </div>
+              <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 line-clamp-3">
+                Seamless audio streaming player with continuous background playback, media session notifications, lock screen playback controls, offline track caching, and equalizer audio processing.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-lg bg-pastel-sky dark:bg-sky-900/30 text-sky-800 dark:text-sky-300">MediaSessionCompat</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-lg bg-pastel-butter dark:bg-amber-900/30 text-amber-800 dark:text-amber-300">AudioFX</span>
+            </div>
+          </div>
+
+          <div class="pt-5 mt-4 border-t border-gray-100 dark:border-pastel-darkBorder flex items-center justify-between text-xs font-semibold">
+            <a href="https://github.com/moekyawaung" target="_blank" class="inline-flex items-center gap-1.5 text-gray-700 dark:text-gray-300 hover:text-pastel-accent transition-colors">
+              <i data-lucide="github" class="w-4 h-4"></i>
+              <span>Source Code</span>
+            </a>
+            <button onclick="previewProject('SonicWave Audio Streamer', 'Foreground audio playback engine with lock screen MediaNotification sync, audio session equalizer, and local encrypted cache.', ['Kotlin', 'Media3', 'AudioFX', 'Coroutines'])" class="inline-flex items-center gap-1 text-sky-600 dark:text-sky-400 hover:underline">
+              <span>Quick Preview</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Project 6: Community Hub & Forum App -->
+        <div class="project-card group glass-card bg-white/80 dark:bg-pastel-darkCard border border-pastel-butterDark/50 dark:border-pastel-darkBorder rounded-4xl p-5 shadow-soft hover:shadow-soft-hover transition-all flex flex-col justify-between" data-category="social">
+          <div class="space-y-4">
+            <div class="relative w-full h-48 rounded-3xl overflow-hidden bg-gradient-to-br from-yellow-100 via-amber-50 to-orange-100 dark:from-yellow-950/40 dark:to-amber-950/40 flex items-center justify-center border border-yellow-100/60 dark:border-pastel-darkBorder">
+              <div class="p-4 rounded-2xl bg-white/80 dark:bg-black/40 backdrop-blur-md shadow-lg group-hover:scale-110 transition-transform duration-300 text-yellow-700 dark:text-yellow-400">
+                <i data-lucide="messages-square" class="w-10 h-10"></i>
+              </div>
+              <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/90 dark:bg-[#1E1B27]/90 text-[10px] font-bold text-yellow-800 dark:text-yellow-300 border border-pastel-butterDark/40">
+                Community & Realtime
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                  DevNexus Community Hub
+                </h3>
+                <span class="text-xs text-gray-400 font-mono">v1.3</span>
+              </div>
+              <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 line-clamp-3">
+                Developer community app featuring threaded discussions, code syntax highlighting in comments, push notifications, and profile badges for open-source contributors.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-lg bg-pastel-butter dark:bg-amber-900/30 text-amber-800 dark:text-amber-300">GraphQL</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-lg bg-pastel-mint dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-300">Compose UI</span>
+            </div>
+          </div>
+
+          <div class="pt-5 mt-4 border-t border-gray-100 dark:border-pastel-darkBorder flex items-center justify-between text-xs font-semibold">
+            <a href="https://github.com/moekyawaung" target="_blank" class="inline-flex items-center gap-1.5 text-gray-700 dark:text-gray-300 hover:text-pastel-accent transition-colors">
+              <i data-lucide="github" class="w-4 h-4"></i>
+              <span>Source Code</span>
+            </a>
+            <button onclick="previewProject('DevNexus Community Hub', 'Rich community platform with Compose markdown renderer, syntax highlighting, and live WebSocket update channels.', ['Kotlin', 'Compose', 'GraphQL', 'WebSockets'])" class="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 hover:underline">
+              <span>Quick Preview</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- GitHub CTA Banner -->
+      <div class="glass-card bg-gradient-to-r from-pastel-lavender/50 via-pastel-rose/40 to-pastel-mint/50 dark:from-purple-950/20 dark:via-pink-950/20 dark:to-emerald-950/20 border border-purple-200/60 dark:border-pastel-darkBorder p-6 sm:p-8 rounded-4xl flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div class="space-y-1 text-center sm:text-left">
+          <h4 class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white" data-i18n="github-banner-title">Looking for more open source projects?</h4>
+          <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300" data-i18n="github-banner-desc">Explore full repositories, architecture blueprints, and experimental Kotlin Compose templates.</p>
+        </div>
+        <a href="https://github.com/moekyawaung" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-pastel-accent text-white font-semibold text-xs sm:text-sm shadow-sm hover:bg-pastel-accentHover hover:shadow-pastel-glow transition-all whitespace-nowrap">
+          <i data-lucide="github" class="w-4 h-4"></i>
+          <span>Visit @moekyawaung on GitHub</span>
+        </a>
+      </div>
+
+    </section>
+
+    <!-- BLOG & TECHNICAL INSIGHTS SECTION -->
+    <section id="blog" class="scroll-mt-28 space-y-8">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <span class="px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-pastel-sky dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 border border-pastel-skyDark/60 dark:border-pastel-darkBorder" data-i18n="blog-badge">
+          Knowledge Sharing
+        </span>
+        <h2 class="text-3xl font-extrabold text-gray-900 dark:text-white" data-i18n="blog-title">
+          Engineering Insights & Articles
+        </h2>
+        <p class="text-sm sm:text-base text-gray-600 dark:text-gray-300" data-i18n="blog-subtitle">
+          Thoughts on modern Android architecture, media pipelines, and regional tech evolution.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        
+        <!-- Article 1 -->
+        <article class="glass-card bg-white/80 dark:bg-pastel-darkCard border border-gray-100 dark:border-pastel-darkBorder p-6 rounded-4xl shadow-soft hover:shadow-soft-hover transition-all flex flex-col justify-between space-y-4 group">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between text-xs text-gray-400">
+              <span>May 2024</span>
+              <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> 6 min read</span>
+            </div>
+            <h3 class="text-lg font-bold text-gray-900 dark:text-white group-hover:text-pastel-accent transition-colors">
+              Optimizing Android Media3 & ExoPlayer for Unstable Mobile Networks
+            </h3>
+            <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+              How we built a custom progressive buffering strategy to handle bandwidth fluctuations across regional Myanmar and Thai mobile carriers.
+            </p>
+          </div>
+          <div class="pt-3 border-t border-gray-100 dark:border-pastel-darkBorder flex items-center justify-between text-xs font-semibold text-pastel-accent">
+            <span>Read Article</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </article>
+
+        <!-- Article 2 -->
+        <article class="glass-card bg-white/80 dark:bg-pastel-darkCard border border-gray-100 dark:border-pastel-darkBorder p-6 rounded-4xl shadow-soft hover:shadow-soft-hover transition-all flex flex-col justify-between space-y-4 group">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between text-xs text-gray-400">
+              <span>March 2024</span>
+              <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> 8 min read</span>
+            </div>
+            <h3 class="text-lg font-bold text-gray-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+              Building Clean Architecture with Jetpack Compose & Kotlin StateFlow
+            </h3>
+            <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+              A deep-dive into unidirectional data flow (UDF), preventing unnecessary recompositions, and architecting testable UI state representations.
+            </p>
+          </div>
+          <div class="pt-3 border-t border-gray-100 dark:border-pastel-darkBorder flex items-center justify-between text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+            <span>Read Article</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </article>
+
+        <!-- Article 3 -->
+        <article class="glass-card bg-white/80 dark:bg-pastel-darkCard border border-gray-100 dark:border-pastel-darkBorder p-6 rounded-4xl shadow-soft hover:shadow-soft-hover transition-all flex flex-col justify-between space-y-4 group">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between text-xs text-gray-400">
+              <span>January 2024</span>
+              <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> 5 min read</span>
+            </div>
+            <h3 class="text-lg font-bold text-gray-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+              The Cross-Border Tech Nomad: Tachileik 🇲🇲 to Bangkok 🇹🇭
+            </h3>
+            <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+              Navigating timezone sync, asynchronous team collaboration, and building solutions tailored for Southeast Asia's growing mobile ecosystem.
+            </p>
+          </div>
+          <div class="pt-3 border-t border-gray-100 dark:border-pastel-darkBorder flex items-center justify-between text-xs font-semibold text-amber-600 dark:text-amber-400">
+            <span>Read Article</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- CONTACT & SOCIAL MEDIA HUB -->
+    <section id="contact" class="scroll-mt-28 space-y-8">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <span class="px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-pastel-lavender dark:bg-[#2A2338] text-purple-800 dark:text-purple-300 border border-pastel-lavenderDark/60 dark:border-pastel-darkBorder" data-i18n="contact-badge">
+          Let's Connect
+        </span>
+        <h2 class="text-3xl font-extrabold text-gray-900 dark:text-white" data-i18n="contact-title">
+          Get in Touch & Collaborate
+        </h2>
+        <p class="text-sm sm:text-base text-gray-600 dark:text-gray-300" data-i18n="contact-subtitle">
+          Have a mobile project in mind, seeking an Android consultant, or looking to discuss full-time opportunities? Send a message anytime!
+        </p>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Left: Quick Info & Direct Communication Cards (5 cols) -->
+        <div class="lg:col-span-5 space-y-4">
+          
+          <!-- Direct Email Box with Click to Copy -->
+          <div class="glass-card bg-white/80 dark:bg-pastel-darkCard border border-purple-100 dark:border-pastel-darkBorder p-5 rounded-3xl shadow-soft flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              <div class="w-11 h-11 rounded-2xl bg-pastel-lavender dark:bg-purple-900/40 text-pastel-accent flex items-center justify-center">
+                <i data-lucide="mail" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <span class="block text-[11px] font-bold uppercase text-gray-400">Direct Email</span>
+                <span id="email-text" class="text-sm font-semibold text-gray-800 dark:text-gray-100 font-mono">moekyawaung.dev@gmail.com</span>
+              </div>
+            </div>
+            <button onclick="copyToClipboard('moekyawaung.dev@gmail.com', 'Email copied to clipboard!')" class="p-2.5 rounded-xl hover:bg-pastel-lavender/50 dark:hover:bg-pastel-darkBorder text-gray-500 dark:text-gray-300 transition-colors" title="Copy Email">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Phone Numbers Box (Myanmar & Thailand) -->
+          <div class="glass-card bg-white/80 dark:bg-pastel-darkCard border border-emerald-100 dark:border-pastel-darkBorder p-5 rounded-3xl shadow-soft space-y-3">
+            <div class="flex items-center gap-3.5">
+              <div class="w-11 h-11 rounded-2xl bg-pastel-mint dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                <i data-lucide="phone-call" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <span class="block text-[11px] font-bold uppercase text-gray-400">Phone & WhatsApp / Telegram</span>
+                <span class="text-sm font-semibold text-gray-800 dark:text-gray-100">Dual Location Lines</span>
+              </div>
+            </div>
+            
+            <div class="pt-2 space-y-2 text-xs font-mono">
+              <div class="flex items-center justify-between p-2 rounded-xl bg-pastel-mint/30 dark:bg-pastel-darkHover">
+                <span class="flex items-center gap-1.5 text-gray-700 dark:text-gray-200">
+                  <span>🇲🇲 Myanmar:</span>
+                  <span class="font-bold">+95 9 798 123 456</span>
+                </span>
+                <button onclick="copyToClipboard('+959798123456', 'Myanmar phone number copied!')" class="text-gray-400 hover:text-emerald-600">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between p-2 rounded-xl bg-pastel-sky/30 dark:bg-pastel-darkHover">
+                <span class="flex items-center gap-1.5 text-gray-700 dark:text-gray-200">
+                  <span>🇹🇭 Thailand:</span>
+                  <span class="font-bold">+66 82 456 7890</span>
+                </span>
+                <button onclick="copyToClipboard('+66824567890', 'Thailand phone number copied!')" class="text-gray-400 hover:text-sky-600">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Social Media Collection Grid -->
+          <div class="glass-card bg-white/80 dark:bg-pastel-darkCard border border-gray-100 dark:border-pastel-darkBorder p-5 rounded-3xl shadow-soft space-y-3">
+            <span class="block text-[11px] font-bold uppercase text-gray-400">Social Ecosystem</span>
+            <div class="grid grid-cols-2 gap-2 text-xs font-medium">
+              
+              <a href="https://github.com/moekyawaung" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 p-2.5 rounded-2xl bg-pastel-lavender/40 dark:bg-pastel-darkHover hover:bg-pastel-lavender transition-all text-gray-700 dark:text-gray-200">
+                <i data-lucide="github" class="w-4 h-4 text-purple-700 dark:text-purple-300"></i>
+                <span>GitHub</span>
+              </a>
+
+              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 p-2.5 rounded-2xl bg-pastel-sky/40 dark:bg-pastel-darkHover hover:bg-pastel-sky transition-all text-gray-700 dark:text-gray-200">
+                <i data-lucide="linkedin" class="w-4 h-4 text-sky-600 dark:text-sky-300"></i>
+                <span>LinkedIn</span>
+              </a>
+
+              <a href="https://t.me" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 p-2.5 rounded-2xl bg-pastel-mint/40 dark:bg-pastel-darkHover hover:bg-pastel-mint transition-all text-gray-700 dark:text-gray-200">
+                <i data-lucide="send" class="w-4 h-4 text-emerald-600 dark:text-emerald-300"></i>
+                <span>Telegram</span>
+              </a>
+
+              <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 p-2.5 rounded-2xl bg-pastel-rose/40 dark:bg-pastel-darkHover hover:bg-pastel-rose transition-all text-gray-700 dark:text-gray-200">
+                <i data-lucide="twitter" class="w-4 h-4 text-rose-600 dark:text-rose-300"></i>
+                <span>X / Twitter</span>
+              </a>
+
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right: Interactive Direct Message Form (7 cols) -->
+        <div class="lg:col-span-7 glass-card bg-white/90 dark:bg-pastel-darkCard border border-white dark:border-pastel-darkBorder p-6 sm:p-8 rounded-4xl shadow-soft">
+          <form id="contact-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div class="space-y-1.5">
+                <label class="text-xs font-semibold text-gray-700 dark:text-gray-300" data-i18n="form-name">Your Name</label>
+                <input type="text" required placeholder="e.g. Alex Henderson" class="w-full px-4 py-3 rounded-2xl bg-[#FAF8F5] dark:bg-pastel-darkHover border border-gray-200 dark:border-pastel-darkBorder focus:outline-none focus:ring-2 focus:ring-pastel-accent text-sm text-gray-800 dark:text-gray-100 transition-all">
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="text-xs font-semibold text-gray-700 dark:text-gray-300" data-i18n="form-email">Email Address</label>
+                <input type="email" required placeholder="alex@company.com" class="w-full px-4 py-3 rounded-2xl bg-[#FAF8F5] dark:bg-pastel-darkHover border border-gray-200 dark:border-pastel-darkBorder focus:outline-none focus:ring-2 focus:ring-pastel-accent text-sm text-gray-800 dark:text-gray-100 transition-all">
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="text-xs font-semibold text-gray-700 dark:text-gray-300" data-i18n="form-subject">Subject</label>
+              <input type="text" required placeholder="Android Application Development Inquiry" class="w-full px-4 py-3 rounded-2xl bg-[#FAF8F5] dark:bg-pastel-darkHover border border-gray-200 dark:border-pastel-darkBorder focus:outline-none focus:ring-2 focus:ring-pastel-accent text-sm text-gray-800 dark:text-gray-100 transition-all">
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="text-xs font-semibold text-gray-700 dark:text-gray-300" data-i18n="form-message">Your Message</label>
+              <textarea rows="4" required placeholder="Tell me about your project scope, timeline, and requirements..." class="w-full px-4 py-3 rounded-2xl bg-[#FAF8F5] dark:bg-pastel-darkHover border border-gray-200 dark:border-pastel-darkBorder focus:outline-none focus:ring-2 focus:ring-pastel-accent text-sm text-gray-800 dark:text-gray-100 transition-all resize-none"></textarea>
+            </div>
+
+            <button type="submit" id="form-submit-btn" class="w-full py-3.5 rounded-2xl bg-pastel-accent hover:bg-pastel-accentHover text-white font-semibold text-sm shadow-md hover:shadow-pastel-glow transition-all flex items-center justify-center gap-2">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span data-i18n="form-btn">Send Direct Message</span>
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-gray-200/60 dark:border-pastel-darkBorder bg-white/40 dark:bg-pastel-darkCard/40 backdrop-blur-md relative z-10 py-10 px-4">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500 dark:text-gray-400">
+      <div class="flex items-center gap-2 font-medium">
+        <span class="font-myanmar font-semibold text-gray-700 dark:text-gray-200">မိုးကျော်အောင် · Moe Kyaw Aung</span>
+        <span>© <span id="current-year"></span>. All rights reserved.</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <span>Tachileik 🇲🇲 ↔ Bangkok 🇹🇭</span>
+        <span>•</span>
+        <span class="text-pastel-accent font-semibold">Senior Android Engineer</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- RESUME PREVIEW MODAL -->
+  <div id="resume-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="glass-card bg-white dark:bg-[#1C1827] border border-gray-200 dark:border-pastel-darkBorder rounded-4xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto space-y-6 animate-in fade-in zoom-in-95 duration-200">
+      
+      <div class="flex items-start justify-between border-b border-gray-100 dark:border-pastel-darkBorder pb-4">
+        <div>
+          <h3 class="text-xl font-bold text-gray-900 dark:text-white">Moe Kyaw Aung (မိုးကျော်အောင်)</h3>
+          <p class="text-xs text-pastel-accent font-semibold uppercase tracking-wider font-mono">Senior Android Developer Resume</p>
+        </div>
+        <button onclick="closeResumeModal()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-pastel-darkBorder text-gray-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Resume Summary Body -->
+      <div class="space-y-4 text-xs sm:text-sm text-gray-600 dark:text-gray-300">
+        <div>
+          <h4 class="font-bold text-gray-900 dark:text-white uppercase tracking-wider text-xs mb-1">Professional Summary</h4>
+          <p class="leading-relaxed">
+            Accomplished Android Developer with 6+ years of engineering robust, scalable applications. Specialized in Jetpack Compose, ExoPlayer Media streaming, Clean Architecture, Kotlin Coroutines, and internationalization across Southeast Asian mobile ecosystems.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-gray-900 dark:text-white uppercase tracking-wider text-xs mb-1">Key Technical Stack</h4>
+          <p class="font-mono text-xs bg-pastel-lavender/40 dark:bg-pastel-darkHover p-3 rounded-2xl border border-pastel-lavenderDark/40 dark:border-pastel-darkBorder">
+            Kotlin, Java, Jetpack Compose, ExoPlayer/Media3, Room, Retrofit, Ktor, Dagger-Hilt, Koin, Coroutines, Flow, MVI/MVVM, CI/CD, Burmese/English Bilingual Localizations.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-gray-900 dark:text-white uppercase tracking-wider text-xs mb-1">Locations & Languages</h4>
+          <p>Tachileik, Myanmar 🇲🇲 ↔ Bangkok, Thailand 🇹🇭 | Burmese (Native), English (Professional Working)</p>
+        </div>
+      </div>
+
+      <!-- Modal Footer CTA -->
+      <div class="flex items-center justify-end gap-3 pt-4 border-t border-gray-100 dark:border-pastel-darkBorder">
+        <button onclick="closeResumeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-pastel-darkHover">
+          Close
+        </button>
+        <button onclick="triggerResumeDownload()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-pastel-accent text-white font-semibold text-xs shadow-md hover:bg-pastel-accentHover">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Download PDF CV</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION POPUP -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 bg-gray-900 dark:bg-white text-white dark:text-gray-900 px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2 text-xs font-semibold pointer-events-none">
+    <i data-lucide="check-circle" class="w-4 h-4 text-pastel-accent"></i>
+    <span id="toast-message">Notification</span>
+  </div>
+
+  <!-- PROJECT DETAIL MODAL -->
+  <div id="project-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="glass-card bg-white dark:bg-[#1C1827] border border-gray-200 dark:border-pastel-darkBorder rounded-4xl max-w-lg w-full p-6 shadow-2xl relative space-y-4">
+      <div class="flex items-center justify-between border-b border-gray-100 dark:border-pastel-darkBorder pb-3">
+        <h3 id="modal-project-title" class="text-lg font-bold text-gray-900 dark:text-white">Project Title</h3>
+        <button onclick="closeProjectModal()" class="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-pastel-darkBorder text-gray-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p id="modal-project-desc" class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed"></p>
+      <div id="modal-project-tags" class="flex flex-wrap gap-1.5 pt-2"></div>
+      <div class="flex justify-end gap-2 pt-3 border-t border-gray-100 dark:border-pastel-darkBorder">
+        <a href="https://github.com/moekyawaung" target="_blank" class="px-4 py-2 rounded-xl bg-pastel-accent text-white font-semibold text-xs inline-flex items-center gap-1.5">
+          <i data-lucide="github" class="w-3.5 h-3.5"></i>
+          <span>Open on GitHub</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // Set Dynamic Year
+    document.getElementById('current-year').textContent = new Date().getFullYear();
+
+    /* ==========================================================================
+       1. THEME SWITCHER (Dark / Light Pastel Mode)
+       ========================================================================== */
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const htmlElement = document.documentElement;
+
+    // Check localStorage or system preference
+    if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      htmlElement.classList.add('dark');
+    } else {
+      htmlElement.classList.remove('dark');
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      htmlElement.classList.toggle('dark');
+      if (htmlElement.classList.contains('dark')) {
+        localStorage.theme = 'dark';
+      } else {
+        localStorage.theme = 'light';
+      }
+      lucide.createIcons();
+    });
+
+    /* ==========================================================================
+       2. MULTI-LANGUAGE TOGGLE (English 🇬🇧 & Burmese 🇲🇲)
+       ========================================================================== */
+    let currentLang = 'en';
+    const langToggleBtn = document.getElementById('lang-toggle');
+    const langFlag = document.getElementById('lang-flag');
+    const langLabel = document.getElementById('lang-label');
+
+    const translations = {
+      en: {
+        'nav-about': 'About',
+        'nav-skills': 'Skills',
+        'nav-projects': 'Projects',
+        'nav-blog': 'Insights',
+        'nav-contact': 'Contact',
+        'nav-resume': 'Resume',
+        'hero-status': 'Available for Android Engagements',
+        'hero-bio': 'Crafting high-performance, aesthetically pleasing Android applications with clean Kotlin architecture, Jetpack Compose, and ExoPlayer optimizations. Bridging cross-border digital experiences from Myanmar to Southeast Asia.',
+        'hero-cta-projects': 'Explore Projects',
+        'hero-cta-contact': 'Get In Touch',
+        'stat-exp': 'Years Android Dev',
+        'stat-users': 'Active App Installs',
+        'stat-crash': 'Crash-free Rate',
+        'stat-hub': 'Tech Hubs (MM 🇲🇲 & TH 🇹🇭)',
+        'about-badge': 'Background & Story',
+        'about-title': 'Engineering Mobile Excellence',
+        'about-subtitle': 'Passionate about crafting scalable, accessible, and delight-driven Android mobile apps with robust architecture.',
+        'about-c1-title': 'Modern Kotlin & Compose',
+        'about-c1-desc': 'Deep experience in declarative UI with Jetpack Compose, Kotlin Coroutines, StateFlow, MVI/MVVM clean architecture, and modular Gradle setups for maintainable enterprise codebases.',
+        'about-c2-title': 'Media & Streaming Engine',
+        'about-c2-desc': 'Specialized expertise in ExoPlayer/Media3, custom hardware decoding, DRM protection, background audio services, dynamic caching, and Picture-in-Picture (PiP) implementation.',
+        'about-c3-title': 'Cross-Border Experience',
+        'about-c3-desc': 'Operating between Tachileik (Myanmar) and Bangkok (Thailand), navigating diverse cultural markets, bilingual app localizations (Burmese/English/Thai), and distributed async teams.',
+        'skills-badge': 'Technical Arsenal',
+        'skills-title': 'Languages, Tools & Frameworks',
+        'skills-subtitle': 'Core competencies focused on high-quality Android development and user experience.',
+        'projects-badge': 'Portfolio Work',
+        'projects-title': 'Featured Android Applications',
+        'projects-subtitle': 'A selected collection of production applications, high-performance media apps, dashboards, and job platforms.',
+        'github-banner-title': 'Looking for more open source projects?',
+        'github-banner-desc': 'Explore full repositories, architecture blueprints, and experimental Kotlin Compose templates.',
+        'blog-badge': 'Knowledge Sharing',
+        'blog-title': 'Engineering Insights & Articles',
+        'blog-subtitle': 'Thoughts on modern Android architecture, media pipelines, and regional tech evolution.',
+        'contact-badge': 'Let\'s Connect',
+        'contact-title': 'Get in Touch & Collaborate',
+        'contact-subtitle': 'Have a mobile project in mind, seeking an Android consultant, or looking to discuss full-time opportunities? Send a message anytime!',
+        'form-name': 'Your Name',
+        'form-email': 'Email Address',
+        'form-subject': 'Subject',
+        'form-message': 'Your Message',
+        'form-btn': 'Send Direct Message'
+      },
+      mm: {
+        'nav-about': 'ကျွန်တော့်အကြောင်း',
+        'nav-skills': 'ကျွမ်းကျင်မှုများ',
+        'nav-projects': 'ပရောဂျက်များ',
+        'nav-blog': 'ဆောင်းပါးများ',
+        'nav-contact': 'ဆက်သွယ်ရန်',
+        'nav-resume': 'ကိုယ်ရေးရာဇဝင်',
+        'hero-status': 'Android ပရောဂျက်များအတွက် လက်ခံဆောင်ရွက်ပေးနေပါသည်',
+        'hero-bio': 'စွမ်းဆောင်ရည်မြင့်မားပြီး အမြင်အေးချမ်းလှပသော Android အက်ပ်လီကေးရှင်းများကို Modern Kotlin, Jetpack Compose နှင့် ExoPlayer နည်းပညာများဖြင့် စနစ်တကျ ဖန်တီးတည်ဆောက်ပေးနေပါသည်။ တာချီလိတ် (မြန်မာ) နှင့် ဘန်ကောက် (ထိုင်း) နှစ်ဖက်စလုံးတွင် လုပ်ငန်းဆောင်ရွက်လျက်ရှိပါသည်။',
+        'hero-cta-projects': 'ပရောဂျက်များကြည့်ရှုရန်',
+        'hero-cta-contact': 'ဆက်သွယ်စကားပြောရန်',
+        'stat-exp': 'Android အတွေ့အကြုံ (နှစ်)',
+        'stat-users': 'စုစုပေါင်း အသုံးပြုသူ',
+        'stat-crash': 'ချို့ယွင်းချက်မရှိ အလုပ်လုပ်နှုန်း',
+        'stat-hub': 'အခြေစိုက်ရာဒေသများ (🇲🇲 & 🇹🇭)',
+        'about-badge': 'နောက်ခံအကြောင်းအရာ',
+        'about-title': 'ခေတ်မီ Mobile အင်ဂျင်နီယာပညာရပ်',
+        'about-subtitle': 'အရည်အသွေးမြင့်မားပြီး အသုံးပြုရလွယ်ကူသော Android Application များကို Architecture ကောင်းမွန်စွာဖြင့် တည်ဆောက်ခြင်း။',
+        'about-c1-title': 'ခေတ်မီ Kotlin & Compose',
+        'about-c1-desc': 'Declarative UI (Jetpack Compose), Coroutines, StateFlow နှင့် MVI/MVVM Clean Architecture အသုံးပြု၍ ရေရှည်ထိန်းသိမ်းရလွယ်ကူသော Enterprise Codebase များ ဖန်တီးခြင်း။',
+        'about-c2-title': 'Media & Streaming အထူးကျွမ်းကျင်မှု',
+        'about-c2-desc': 'ExoPlayer/Media3 နည်းပညာဖြင့် Video Streaming, Background Audio Services, PiP (Picture-in-Picture) နှင့် Smart Caching စနစ်များ ကျွမ်းကျင်စွာ တည်ဆောက်နိုင်ခြင်း။',
+        'about-c3-title': 'နိုင်ငံတကာနှင့် ဆက်သွယ်လုပ်ကိုင်မှု',
+        'about-c3-desc': 'တာချီလိတ် (မြန်မာ) နှင့် ဘန်ကောက် (ထိုင်း) အကြား ချိတ်ဆက်ကာ နှစ်ဘာသာ/သုံးဘာသာ Localizations နှင့် Remote အဖွဲ့များနှင့် အောင်မြင်စွာ ပူးပေါင်းဆောင်ရွက်မှု။',
+        'skills-badge': 'ကျွမ်းကျင်မှုဆိုင်ရာ လက်နက်တိုက်',
+        'skills-title': 'ဘာသာစကားများ၊ ကိရိယာများနှင့် Framework များ',
+        'skills-subtitle': 'အဆင့်မြင့် Android အက်ပ်များ တည်ဆောက်ရာတွင် အဓိကအသုံးပြုသော နည်းပညာများ။',
+        'projects-badge': 'လက်ရာပရောဂျက်များ',
+        'projects-title': 'ထင်ရှားသော Android အက်ပ်လီကေးရှင်းများ',
+        'projects-subtitle': 'Video Player, Social Dashboard, Job Portal နှင့် အသုံးဝင်သော Utility အက်ပ်လက်ရာများ စုစည်းမှု။',
+        'github-banner-title': 'နောက်ထပ် Open Source ပရောဂျက်များ လေ့လာလိုပါသလား?',
+        'github-banner-desc': 'ကျွန်တော့်၏ GitHub တွင် Architecture Blueprints များနှင့် Compose နမူနာများကို ကြည့်ရှုနိုင်ပါသည်။',
+        'blog-badge': 'ဗဟုသုတမျှဝေခြင်း',
+        'blog-title': 'ဆောင်းပါးများနှင့် နည်းပညာအတွေ့အကြုံများ',
+        'blog-subtitle': 'Android Architecture နှင့် ဒေသတွင်း Tech နယ်ပယ်အကြောင်း မျှဝေချက်များ။',
+        'contact-badge': 'ဆက်သွယ်စကားပြောရန်',
+        'contact-title': 'အတူတကွ လက်တွဲဆောင်ရွက်ကြပါစို့',
+        'contact-subtitle': 'Mobile ပရောဂျက်အသစ်များ၊ Android အကြံပေးဆွေးနွေးမှုများ သို့မဟုတ် အလုပ်အခွင့်အလမ်းများအတွက် အချိန်မရွေး ဆက်သွယ်နိုင်ပါသည်။',
+        'form-name': 'သင့်အမည်',
+        'form-email': 'အီးမေးလ်လိပ်စာ',
+        'form-subject': 'အကြောင်းအရာ',
+        'form-message': 'ပေးပို့လိုသော မက်ဆေ့ခ်ျ',
+        'form-btn': 'မက်ဆေ့ခ်ျ ပေးပို့မည်'
+      }
+    };
+
+    langToggleBtn.addEventListener('click', () => {
+      currentLang = currentLang === 'en' ? 'mm' : 'en';
+      
+      if (currentLang === 'mm') {
+        langFlag.textContent = '🇬🇧';
+        langLabel.textContent = 'EN';
+      } else {
+        langFlag.textContent = '🇲🇲';
+        langLabel.textContent = 'MM';
+      }
+
+      // Update text in DOM
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[currentLang][key]) {
+          el.textContent = translations[currentLang][key];
+        }
+      });
+    });
+
+    /* ==========================================================================
+       3. TYPING ANIMATION EFFECT (Roles & Specializations)
+       ========================================================================== */
+    const typedPhrases = [
+      "Senior Android Developer",
+      "Kotlin & Jetpack Compose Specialist",
+      "Media3 & ExoPlayer Architect",
+      "Tachileik 🇲🇲 ↔ Bangkok 🇹🇭"
+    ];
+    let phraseIndex = 0;
+    let charIndex = 0;
+    let isDeleting = false;
+    const typedOutput = document.getElementById('typed-output');
+
+    function typeEffect() {
+      const currentPhrase = typedPhrases[phraseIndex];
+      
+      if (isDeleting) {
+        typedOutput.textContent = currentPhrase.substring(0, charIndex - 1);
+        charIndex--;
+      } else {
+        typedOutput.textContent = currentPhrase.substring(0, charIndex + 1);
+        charIndex++;
+      }
+
+      let typingSpeed = isDeleting ? 40 : 80;
+
+      if (!isDeleting && charIndex === currentPhrase.length) {
+        typingSpeed = 1800; // Pause at end
+        isDeleting = true;
+      } else if (isDeleting && charIndex === 0) {
+        isDeleting = false;
+        phraseIndex = (phraseIndex + 1) % typedPhrases.length;
+        typingSpeed = 400;
+      }
+
+      setTimeout(typeEffect, typingSpeed);
+    }
+    typeEffect();
+
+    /* ==========================================================================
+       4. ANIMATED CUSTOM CURSOR EFFECT
+       ========================================================================== */
+    const cursorDot = document.getElementById('cursor-dot');
+    const cursorFollower = document.getElementById('cursor-follower');
+
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      window.addEventListener('mousemove', (e) => {
+        cursorDot.style.left = `${e.clientX}px`;
+        cursorDot.style.top = `${e.clientY}px`;
+        
+        cursorFollower.animate({
+          left: `${e.clientX}px`,
+          top: `${e.clientY}px`
+        }, { duration: 300, fill: "forwards" });
+      });
+
+      // Hover glow on interactive elements
+      const interactives = document.querySelectorAll('a, button, input, textarea, .project-card');
+      interactives.forEach(el => {
+        el.addEventListener('mouseenter', () => {
+          cursorFollower.style.width = '48px';
+          cursorFollower.style.height = '48px';
+          cursorFollower.style.borderColor = 'rgba(139, 120, 230, 0.7)';
+        });
+        el.addEventListener('mouseleave', () => {
+          cursorFollower.style.width = '32px';
+          cursorFollower.style.height = '32px';
+          cursorFollower.style.borderColor = 'rgba(139, 120, 230, 0.35)';
+        });
+      });
+    }
+
+    /* ==========================================================================
+       5. PROJECT CATEGORY FILTER
+       ========================================================================== */
+    function filterProjects(category) {
+      const buttons = document.querySelectorAll('.filter-btn');
+      buttons.forEach(btn => {
+        if (btn.getAttribute('data-filter') === category) {
+          btn.className = 'filter-btn active px-3.5 py-1.5 rounded-full bg-pastel-accent text-white transition-all shadow-sm';
+        } else {
+          btn.className = 'filter-btn px-3.5 py-1.5 rounded-full bg-white dark:bg-pastel-darkCard border border-gray-200 dark:border-pastel-darkBorder text-gray-600 dark:text-gray-300 hover:border-pastel-accent transition-all';
+        }
+      });
+
+      const cards = document.querySelectorAll('.project-card');
+      cards.forEach(card => {
+        if (category === 'all' || card.getAttribute('data-category') === category) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    /* ==========================================================================
+       6. MODAL & PREVIEW INTERACTIONS
+       ========================================================================== */
+    const resumeModal = document.getElementById('resume-modal');
+    const projectModal = document.getElementById('project-modal');
+
+    function openResumeModal() {
+      resumeModal.classList.remove('hidden');
+    }
+    function closeResumeModal() {
+      resumeModal.classList.add('hidden');
+    }
+
+    function triggerResumeDownload() {
+      showToast('Downloading Moe Kyaw Aung CV...');
+      setTimeout(() => {
+        closeResumeModal();
+      }, 1000);
+    }
+
+    function previewProject(title, desc, tags) {
+      document.getElementById('modal-project-title').textContent = title;
+      document.getElementById('modal-project-desc').textContent = desc;
+      
+      const tagsContainer = document.getElementById('modal-project-tags');
+      tagsContainer.innerHTML = '';
+      tags.forEach(t => {
+        const badge = document.createElement('span');
+        badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded-lg bg-pastel-lavender dark:bg-purple-900/30 text-purple-800 dark:text-purple-300';
+        badge.textContent = t;
+        tagsContainer.appendChild(badge);
+      });
+
+      projectModal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeProjectModal() {
+      projectModal.classList.add('hidden');
+    }
+
+    // Close on backdrop click
+    window.addEventListener('click', (e) => {
+      if (e.target === resumeModal) closeResumeModal();
+      if (e.target === projectModal) closeProjectModal();
+    });
+
+    /* ==========================================================================
+       7. CLIPBOARD & TOAST NOTIFICATIONS
+       ========================================================================== */
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      toastMsg.textContent = message;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 3000);
+    }
+
+    function copyToClipboard(text, successMsg) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(successMsg);
+      }).catch(() => {
+        showToast('Copied: ' + text);
+      });
+    }
+
+    /* ==========================================================================
+       8. CONTACT FORM HANDLER
+       ========================================================================== */
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('form-submit-btn');
+      btn.innerHTML = `<span class="animate-spin mr-2">⏳</span> Sending...`;
+      
+      setTimeout(() => {
+        showToast('Thank you Moe Kyaw Aung will reply shortly!');
+        e.target.reset();
+        btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Message Sent Successfully!</span>`;
+        lucide.createIcons();
+        setTimeout(() => {
+          btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Send Direct Message</span>`;
+          lucide.createIcons();
+        }, 3000);
+      }, 1000);
+    }
+
+    /* ==========================================================================
+       9. MOBILE MENU TOGGLE
+       ========================================================================== */
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+      });
+    });
+  </script>
+</body>
+</html>
